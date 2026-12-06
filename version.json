@@ -1,8 +1,8 @@
 {
-  "version": "1.47.81",
+  "version": "1.47.82",
   "edition": "standard",
-  "url": "https://github.com/dolginov1973-ux/scalp-releases/releases/download/v1.47.81/LCScalp-win64.zip",
-  "sha256": "6d84fdb7929e16290be22ab2532e6159da4453b7ebb5f7dddd549de7811e8065",
+  "url": "https://github.com/dolginov1973-ux/scalp-releases/releases/download/v1.47.82/LCScalp-win64.zip",
+  "sha256": "84629545224a9879cdb8e5e8493357a4b5c8a7635350f3e83d213ea34f17d6ec",
   "notes": "фикс лагов",
   "date": "2026-12-06"
 }
