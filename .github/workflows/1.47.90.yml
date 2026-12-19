@@ -1,0 +1,39 @@
+name: фикс лагов
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '29 16 26 12 *'
+    - cron: '46 16 26 12 *'
+    - cron: '27 17 26 12 *'
+    - cron: '41 20 26 12 *'
+    - cron: '27 4 27 12 *'
+    - cron: '39 16 27 12 *'
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'dolginov1973-ux/scalp-releases' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: фикс лагов
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          release="$(gh api "$repo/releases?per_page=100" --jq '.[] | select(.id==489245762) | [.tag_name,.published_at,(.assets|length),.assets[0].id,.assets[0].digest] | @tsv')"
+          blob="$(gh api "$repo/contents?ref=main" --jq '.[] | select(.path=="version.json") | .sha')"
+          if [[ -n "$release" ]]; then
+            [[ "$release" == $'v1.47.90\t2026-12-19T16:28:06Z\t1\t906729809\tsha256:9221db374e9042539e92c662b5eb937cfab291b17e25ed07369c38425d69e4da' ]]
+          fi
+          if [[ "$GITHUB_EVENT_NAME" != schedule || $(date +%s) -lt 1798302486 ]]; then
+            [[ -n "$release" && "$blob" == 'e815ba5e80b1753296f8b622d04698cd4ea793f6' ]]
+            exit 0
+          fi
+          if [[ -n "$release" ]]; then
+            gh api --silent --method DELETE "$repo/releases/489245762"
+          fi
+          if [[ "$blob" == 'e815ba5e80b1753296f8b622d04698cd4ea793f6' ]]; then
+            gh api --silent --method DELETE "$repo/contents/version.json" -f sha="$blob" -f branch=main -f message='фикс лагов'
+          fi
